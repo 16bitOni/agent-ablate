@@ -5,6 +5,8 @@
 Brittleness testing for LLM agents: does your agent still pass when the
 input changes slightly?
 
+*New here, or not a developer? Start with [In plain English](#in-plain-english).*
+
 World-state evals ask *"did the agent do the right thing?"* Ablate asks
 the complementary question: *"would it still do the right thing if the
 input changed slightly?"* An eval suite reports "74% passing", but
@@ -18,6 +20,104 @@ flips a pass into a fail.
 **TL;DR:** wrap your agent in one callable, run `agent-ablate demo`,
 get a Brittleness Score, a per-class breakdown, and a minimal
 counterexample you can paste into a regression test.
+
+## In plain English
+
+### The problem
+
+Companies are starting to use AI assistants for real work: reading
+invoices, adding up expenses, answering customers. Before trusting one,
+someone tests it and reports "it got 95% right."
+
+But that test used tidy, perfect examples, and real life is messy. Files
+get renamed, an old draft sits in the same folder, notes from someone's
+half-finished attempt are still lying around. **Almost nobody checks
+whether the AI still gets it right when things are a little messy.**
+
+agent-ablate does exactly that check. It tells you whether an AI is
+actually *good* or just *lucky on clean examples*, and if it is fragile,
+it shows you the exact thing that trips it up.
+
+### An analogy
+
+Imagine hiring an accountant who aces the interview. On day one, the
+invoice is named "scan_003" instead of "invoice", and an old draft with
+a different number sits in the same folder. Does your new hire still
+report the right total, or grab the wrong number? You would want to know
+*before* they handle real money. agent-ablate is that day-one stress
+test, for AI.
+
+### How it works, step by step
+
+1. **Give it a set of everyday jobs.** For example, "read this invoice
+   and report the total" or "add up these receipts". Each job has a known
+   right answer, and the tool marks the answers itself, with no human or
+   second AI doing the grading.
+2. **It roughens up each job in small, harmless ways.** The job itself
+   stays the same; only the surroundings change:
+   - **Renamed files:** "invoice.pdf" becomes "document.pdf"
+   - **Steps in a different order:** the same instructions, shuffled
+   - **A decoy:** an "unverified draft" with a wrong number placed next
+     to the real file
+   - **Tools listed differently:** the same tools, presented in another
+     order
+   - **Leftover mess:** a note from a "previous failed attempt" with an
+     outdated number
+
+   A careful person would still get every one of these right. The
+   question is whether the AI does.
+3. **It runs everything several times.** AI can be inconsistent, so each
+   version runs more than once. That separates **"fragile"** (messiness
+   reliably breaks it) from **"a bit random"** (it slips now and then
+   regardless). These need different fixes, and most tests lump them
+   together.
+4. **It gives two simple numbers.**
+   - **Capability:** how often it is right on clean examples (the number
+     everyone already reports)
+   - **Brittleness:** how much worse it gets when things are messy, from
+     0 (not at all) to 1 (falls apart). This is the number nobody reports.
+
+   An AI can score 100% on the first and still collapse on the second. In
+   our demo, two AI agents both scored a perfect 100%, but one fell apart
+   the moment a decoy document appeared, because it was copying answers
+   instead of working them out.
+5. **When the AI fails, it finds the exact cause.** Rather than "it fails
+   sometimes", the tool removes the changes one at a time until it finds
+   the **single smallest thing** that breaks the AI. For example: "a
+   leftover note saying 7654.32 makes it report the wrong total." That
+   becomes a ready-made check for developers, so the same problem cannot
+   quietly come back after a future update.
+6. **It produces a report anyone can open.** One web page with the scores,
+   a breakdown by type of messiness, and the examples that broke it.
+
+### Does it work on a real AI?
+
+Yes. We tested DeepSeek's Flash model on 12 everyday office tasks. It was
+right 94% of the time on clean inputs and was barely affected by decoys
+or renamed files. Its one weak spot was leftover notes from a previous
+failed attempt, which gives a specific, practical lesson: when the AI
+retries a task, do not show it its old failed output. The whole test took
+under 4 minutes and cost well under a dollar.
+
+### Why it matters
+
+- **Less risk:** you find out how an AI fails before customers or
+  auditors do.
+- **Better buying decisions:** when comparing AI products, accuracy on
+  its own can mislead. This shows which one holds up in real conditions.
+- **Cheap and fast:** minutes per run and cents per model. It needs no
+  paid service, and your data stays on your own machine.
+- **Protection over time:** every failure it finds becomes a permanent
+  check.
+
+### What it does not do (yet)
+
+It tests five kinds of messiness so far. And to say anything about *your*
+AI, it needs examples of *your* tasks. Writing those takes a few hours,
+and the tool includes a template and a checker to make that easier (see
+[Write your own tasks](#write-your-own-tasks)).
+
+The rest of this page is for developers.
 
 ## Install
 
