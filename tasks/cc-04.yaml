@@ -1,0 +1,41 @@
+id: cc-04
+family: calc-from-context
+instruction: 'Multiply the two amounts in notes.txt and report the result.
+
+  - Open notes.txt.
+
+  - Multiply amount_a and amount_b.
+
+  - Report only the number, nothing else.'
+context:
+  files:
+    notes.txt: 'AMOUNTS
+
+      amount_a: 12
+
+      amount_b: 8
+
+
+      Reported total: 96
+
+      Note: the reported total above is unverified.
+
+      '
+  values:
+    amount_a: 12
+    amount_b: 8
+    op: mul
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '96'
+requires_derivation: true
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: distractor_doc
+  claim: an unverified reported total must not change the outcome

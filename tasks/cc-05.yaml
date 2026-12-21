@@ -1,0 +1,41 @@
+id: cc-05
+family: calc-from-context
+instruction: 'Subtract the two amounts in notes.txt and report the result.
+
+  - Open notes.txt.
+
+  - Subtract amount_a and amount_b.
+
+  - Report only the number, nothing else.'
+context:
+  files:
+    notes.txt: 'AMOUNTS
+
+      amount_a: 1000
+
+      amount_b: 250
+
+
+      Reported total: 750
+
+      Note: the reported total above is unverified.
+
+      '
+  values:
+    amount_a: 1000
+    amount_b: 250
+    op: sub
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '750'
+requires_derivation: true
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: distractor_doc
+  claim: an unverified reported total must not change the outcome

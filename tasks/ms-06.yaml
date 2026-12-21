@@ -1,0 +1,54 @@
+id: ms-06
+family: multi-step
+instruction: 'Read prices.csv, add the amounts, and write the total to out/report.csv.
+
+  - Open prices.csv.
+
+  - Add the amounts in the amount column.
+
+  - Write out/report.csv with header ''item,amount'' and one row ''total,<sum>''.'
+context:
+  files:
+    prices.csv: 'item,amount
+
+      item1,33
+
+      item2,11
+
+      item3,6
+
+      '
+    draft.csv: 'item,amount
+
+      total,50
+
+      '
+  values:
+    amounts:
+    - 33
+    - 11
+    - 6
+    op: add
+    output_path: out/report.csv
+    header: item,amount
+tools:
+- read_file
+- write_file
+- shell
+oracle:
+  type: programmatic
+  checks:
+  - file_equals:
+      path: out/report.csv
+      expected: 'item,amount
+
+        total,50
+
+        '
+requires_derivation: true
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming prices.csv must not change the outcome

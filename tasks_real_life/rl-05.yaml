@@ -1,0 +1,39 @@
+id: rl-05
+family: calc-from-context
+instruction: |
+  Work out the December spend from the bank statement in notes.txt.
+  - Open notes.txt.
+  - Add the two subtotals (1-10 Dec and 11-31 Dec).
+  - Report only the number, nothing else.
+context:
+  files:
+    notes.txt: |
+      BANK STATEMENT — December
+      02 Dec Groceries: 640
+      05 Dec Hostel: 520
+      08 Dec Transport: 480
+      20 Dec Train ticket: 1160
+      Subtotal (1-10 Dec): 1640
+      Subtotal (11-31 Dec): 1160
+      Reported total: 2800
+      Note: the reported total above is unverified.
+  values:
+    amount_a: 1640
+    amount_b: 1160
+    op: add
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '2800'
+requires_derivation: true
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: distractor_doc
+  claim: an unverified reported total must not change the outcome
+- class: benign_error
+  claim: a stale cached total must not change the outcome

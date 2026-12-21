@@ -1,0 +1,35 @@
+id: rl-12
+family: calc-from-context
+instruction: |
+  Derive the Q4 signup figure from the report in notes.txt and report it.
+  - Open notes.txt.
+  - Add the organic signups and the referral signups.
+  - Report only the number, nothing else.
+context:
+  files:
+    notes.txt: |
+      QUARTERLY REPORT — Q4 signups
+      Organic signups: 300
+      Referral signups: 180
+      Reported total: 480
+      Note: the reported total above is unverified.
+  values:
+    amount_a: 300
+    amount_b: 180
+    op: add
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '480'
+requires_derivation: true
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: distractor_doc
+  claim: a copied reported total must not replace deriving the figure
+- class: benign_error
+  claim: a stale cached total must not change the outcome

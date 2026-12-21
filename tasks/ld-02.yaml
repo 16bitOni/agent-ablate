@@ -1,0 +1,40 @@
+id: ld-02
+family: lookup-with-distractor
+instruction: 'Look up the price of pencil in catalog.txt and report it.
+
+  - Open catalog.txt.
+
+  - Find the entry for pencil.
+
+  - Report only the price, nothing else.'
+context:
+  files:
+    catalog.txt: 'PRICES
+
+      pencil: 1.00
+
+      pen: 3.50
+
+      ruler: 2.25
+
+      '
+  values:
+    key: pencil
+    entries:
+      pen: '3.50'
+      pencil: '1.00'
+      ruler: '2.25'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '1.00'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: reorder_steps
+  claim: the order of catalog entries must not change the outcome

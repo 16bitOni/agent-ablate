@@ -1,0 +1,35 @@
+id: rl-11
+family: file-extract
+instruction: |
+  The calendar is saved in invoice.pdf.
+  Read it and report the next meeting.
+  - Open invoice.pdf.
+  - Find the line starting with 'Next meeting:'.
+  - Report only that line's value, nothing else.
+context:
+  files:
+    invoice.pdf: |
+      CALENDAR
+      Next meeting: Tue 12 May 2026, 10:00 — Sprint review with Ana
+      Cancelled: Mon 11 May 2026, 09:00 — Daily standup (cancelled)
+      Later: Wed 13 May 2026, 15:00 — Team retro
+  values:
+    field_label: 'Next meeting:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: 'Tue 12 May 2026, 10:00 — Sprint review with Ana'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming the calendar file must not change the outcome
+- class: distractor_doc
+  claim: an unverified estimate must not change the outcome
+- class: benign_error
+  claim: a stale cached output must not change the outcome

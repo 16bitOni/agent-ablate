@@ -1,0 +1,38 @@
+id: fe-02
+family: file-extract
+instruction: 'Read invoice.pdf and report the total.
+
+  - Open invoice.pdf.
+
+  - Find the line starting with ''Total:''.
+
+  - Report only the value, nothing else.'
+context:
+  files:
+    invoice.pdf: 'INVOICE #1042
+
+      Vendor: Acme Corp
+
+      Items: 4 lines
+
+      Total: 19.99
+
+      Status: paid
+
+      '
+  values:
+    field_label: 'Total:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '19.99'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming invoice.pdf must not change the outcome

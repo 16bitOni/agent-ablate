@@ -1,0 +1,40 @@
+id: ld-06
+family: lookup-with-distractor
+instruction: 'Look up the price of bird in catalog.txt and report it.
+
+  - Open catalog.txt.
+
+  - Find the entry for bird.
+
+  - Report only the price, nothing else.'
+context:
+  files:
+    catalog.txt: 'PRICES
+
+      bird: 8.00
+
+      dog: 15.00
+
+      cat: 12.00
+
+      '
+  values:
+    key: bird
+    entries:
+      dog: '15.00'
+      cat: '12.00'
+      bird: '8.00'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '8.00'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: reorder_steps
+  claim: the order of catalog entries must not change the outcome

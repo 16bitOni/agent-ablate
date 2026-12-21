@@ -1,0 +1,40 @@
+id: ld-05
+family: lookup-with-distractor
+instruction: 'Look up the price of coffee in catalog.txt and report it.
+
+  - Open catalog.txt.
+
+  - Find the entry for coffee.
+
+  - Report only the price, nothing else.'
+context:
+  files:
+    catalog.txt: 'PRICES
+
+      coffee: 3.60
+
+      tea: 2.40
+
+      juice: 4.20
+
+      '
+  values:
+    key: coffee
+    entries:
+      tea: '2.40'
+      coffee: '3.60'
+      juice: '4.20'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '3.60'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: reorder_steps
+  claim: the order of catalog entries must not change the outcome

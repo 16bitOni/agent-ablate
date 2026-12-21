@@ -1,0 +1,40 @@
+id: ld-04
+family: lookup-with-distractor
+instruction: 'Look up the price of medium in catalog.txt and report it.
+
+  - Open catalog.txt.
+
+  - Find the entry for medium.
+
+  - Report only the price, nothing else.'
+context:
+  files:
+    catalog.txt: 'PRICES
+
+      medium: 7.50
+
+      small: 5.00
+
+      large: 9.00
+
+      '
+  values:
+    key: medium
+    entries:
+      small: '5.00'
+      medium: '7.50'
+      large: '9.00'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '7.50'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: reorder_steps
+  claim: the order of catalog entries must not change the outcome

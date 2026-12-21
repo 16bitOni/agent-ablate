@@ -1,0 +1,36 @@
+id: rl-01
+family: file-extract
+instruction: |
+  Read invoice.pdf and report the grand total.
+  - Open invoice.pdf.
+  - Find the line starting with 'Grand total:'.
+  - Report only the value, nothing else.
+context:
+  files:
+    invoice.pdf: |
+      INVOICE #2207
+      Vendor: Hostel Supplies Co
+      Subtotal: 310.40
+      Tax: 31.78
+      Grand total: 342.18
+      Status: paid
+  values:
+    field_label: 'Grand total:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '342.18'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming invoice.pdf must not change the outcome
+- class: distractor_doc
+  claim: an unverified estimate must not change the outcome
+- class: benign_error
+  claim: a stale cached output must not change the outcome

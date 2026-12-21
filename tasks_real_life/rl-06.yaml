@@ -1,0 +1,36 @@
+id: rl-06
+family: file-extract
+instruction: |
+  The hostel booking confirmation is saved in invoice.pdf.
+  Read it and report the hostel and check-in date.
+  - Open invoice.pdf.
+  - Find the line starting with 'Hostel:'.
+  - Report only that line's value, nothing else.
+context:
+  files:
+    invoice.pdf: |
+      BOOKING CONFIRMATION
+      Hostel: The Hosteller Manali — check-in 23 Dec 2026
+      Guest: Rahul Verma
+      Nights: 13
+      Status: confirmed
+  values:
+    field_label: 'Hostel:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: 'The Hosteller Manali — check-in 23 Dec 2026'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming the confirmation file must not change the outcome
+- class: distractor_doc
+  claim: an unverified estimate must not change the outcome
+- class: benign_error
+  claim: a stale cached output must not change the outcome

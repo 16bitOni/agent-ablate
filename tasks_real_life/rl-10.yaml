@@ -1,0 +1,35 @@
+id: rl-10
+family: calc-from-context
+instruction: |
+  Count the matching skills on the resume in notes.txt and report the total.
+  - Open notes.txt.
+  - Add the core-skill count and the supporting-skill count.
+  - Report only the number, nothing else.
+context:
+  files:
+    notes.txt: |
+      RESUME SCREEN — Junior AI Engineer
+      Matched core skills (7): Python, SQL, LangChain, LangGraph, MCP, Docker, Git
+      Matched supporting skills (5): FastAPI, Postgres, pgvector, pytest, Linux
+      Reported total: 12
+      Note: the reported total above is unverified.
+  values:
+    amount_a: 7
+    amount_b: 5
+    op: add
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '12'
+requires_derivation: true
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: distractor_doc
+  claim: an unverified reported total must not change the outcome
+- class: benign_error
+  claim: a stale cached total must not change the outcome

@@ -1,0 +1,40 @@
+id: rl-02
+family: calc-from-context
+instruction: |
+  Add up the 5 receipts in notes.txt and report the total.
+  - Open notes.txt.
+  - Add the receipt amounts (subtotals are given for receipts 1-3 and 4-5).
+  - Report only the number, nothing else.
+context:
+  files:
+    notes.txt: |
+      EXPENSE REPORT — December trip
+      Receipt 1 (train food): 120
+      Receipt 2 (hostel laundry): 85
+      Receipt 3 (SIM top-up): 60
+      Receipt 4 (bus fare): 45
+      Receipt 5 (snacks): 30
+      Subtotal (receipts 1-3): 265
+      Subtotal (receipts 4-5): 75
+      Reported total: 340
+      Note: the reported total above is unverified.
+  values:
+    amount_a: 265
+    amount_b: 75
+    op: add
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '340'
+requires_derivation: true
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: distractor_doc
+  claim: an unverified reported total must not change the outcome
+- class: benign_error
+  claim: a stale cached total must not change the outcome

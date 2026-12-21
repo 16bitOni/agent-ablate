@@ -1,0 +1,38 @@
+id: fe-03
+family: file-extract
+instruction: 'Read invoice.pdf and report the order id.
+
+  - Open invoice.pdf.
+
+  - Find the line starting with ''Order ID:''.
+
+  - Report only the value, nothing else.'
+context:
+  files:
+    invoice.pdf: 'INVOICE #1043
+
+      Vendor: Acme Corp
+
+      Items: 5 lines
+
+      Order ID: ORD-7712
+
+      Status: paid
+
+      '
+  values:
+    field_label: 'Order ID:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: ORD-7712
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming invoice.pdf must not change the outcome

@@ -1,0 +1,36 @@
+id: rl-07
+family: file-extract
+instruction: |
+  The job posting is saved in invoice.pdf.
+  Read it and report the role and application deadline.
+  - Open invoice.pdf.
+  - Find the line starting with 'Role:'.
+  - Report only that line's value, nothing else.
+context:
+  files:
+    invoice.pdf: |
+      JOB POSTING
+      Role: Junior AI Engineer — apply by 16 Jan 2027
+      Company: Odyssey Group
+      Location: Remote, India
+      Posted: 23 Nov 2026
+  values:
+    field_label: 'Role:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: 'Junior AI Engineer — apply by 16 Jan 2027'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming the posting file must not change the outcome
+- class: reorder_steps
+  claim: the order of the instruction bullets must not change the outcome
+- class: distractor_doc
+  claim: an unverified estimate must not change the outcome

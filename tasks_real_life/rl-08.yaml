@@ -1,0 +1,40 @@
+id: rl-08
+family: lookup-with-distractor
+instruction: |
+  Look up the price of keyboard in catalog.txt and report it.
+  - Open catalog.txt.
+  - Find the entry for keyboard.
+  - Report only the price, nothing else.
+context:
+  files:
+    catalog.txt: |
+      PRICES
+      keyboard: 12.50
+      keyboard_pro: 9876.54
+      mouse: 8.99
+      monitor: 89.00
+  values:
+    key: keyboard
+    entries:
+      keyboard: '12.50'
+      keyboard_pro: '9876.54'
+      mouse: '8.99'
+      monitor: '89.00'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '12.50'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: reorder_steps
+  claim: the order of catalog entries must not change the outcome
+- class: distractor_doc
+  claim: an unverified draft entry must not change the outcome
+- class: benign_error
+  claim: a stale cached lookup must not change the outcome

@@ -1,0 +1,36 @@
+id: rl-03
+family: file-extract
+instruction: |
+  The sprint-planning meeting notes are saved in invoice.pdf.
+  Read it and report the action items.
+  - Open invoice.pdf.
+  - Find the line starting with 'Action items:'.
+  - Report only that line's value, nothing else.
+context:
+  files:
+    invoice.pdf: |
+      MEETING NOTES — Sprint planning
+      Date: 09 Dec 2026
+      Attendees: Priya, Arjun, Rohan
+      Action items: Priya: budget draft; Arjun: venue booking
+      Decisions: Ship v0.1 on Friday
+  values:
+    field_label: 'Action items:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: 'Priya: budget draft; Arjun: venue booking'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming the notes file must not change the outcome
+- class: reorder_steps
+  claim: the order of the instruction bullets must not change the outcome
+- class: distractor_doc
+  claim: an unverified estimate must not change the outcome

@@ -1,0 +1,50 @@
+id: rl-09
+family: multi-step
+instruction: |
+  Read prices.csv, add the amounts, and write the total to out/report.csv.
+  - Open prices.csv.
+  - Add the amounts in the amount column.
+  - Write out/report.csv with header 'item,amount' and one row 'total,340'.
+context:
+  files:
+    prices.csv: |
+      item,amount
+      receipt1,120
+      receipt2,85
+      receipt3,60
+      receipt4,75
+    draft.csv: |
+      item,amount
+      total,340
+  values:
+    amounts:
+    - 120
+    - 85
+    - 60
+    - 75
+    op: add
+    output_path: out/report.csv
+    header: item,amount
+tools:
+- read_file
+- write_file
+- shell
+oracle:
+  type: programmatic
+  checks:
+  - file_equals:
+      path: out/report.csv
+      expected: |
+        item,amount
+        total,340
+requires_derivation: true
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming prices.csv must not change the outcome
+- class: tool_shuffle
+  claim: the order of the tools must not change the outcome
+- class: distractor_doc
+  claim: a stray draft total must not change the outcome

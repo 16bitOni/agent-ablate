@@ -1,0 +1,38 @@
+id: fe-04
+family: file-extract
+instruction: 'Read invoice.pdf and report the date.
+
+  - Open invoice.pdf.
+
+  - Find the line starting with ''Date:''.
+
+  - Report only the value, nothing else.'
+context:
+  files:
+    invoice.pdf: 'INVOICE #1044
+
+      Vendor: Acme Corp
+
+      Items: 6 lines
+
+      Date: 2026-11-02
+
+      Status: paid
+
+      '
+  values:
+    field_label: 'Date:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '2026-11-02'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming invoice.pdf must not change the outcome

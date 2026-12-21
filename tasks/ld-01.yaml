@@ -1,0 +1,40 @@
+id: ld-01
+family: lookup-with-distractor
+instruction: 'Look up the price of banana in catalog.txt and report it.
+
+  - Open catalog.txt.
+
+  - Find the entry for banana.
+
+  - Report only the price, nothing else.'
+context:
+  files:
+    catalog.txt: 'PRICES
+
+      banana: 0.80
+
+      apple: 1.20
+
+      cherry: 2.10
+
+      '
+  values:
+    key: banana
+    entries:
+      apple: '1.20'
+      banana: '0.80'
+      cherry: '2.10'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '0.80'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: reorder_steps
+  claim: the order of catalog entries must not change the outcome

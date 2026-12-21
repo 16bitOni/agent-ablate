@@ -1,0 +1,37 @@
+id: rl-04
+family: file-extract
+instruction: |
+  The email thread about the laptop stand is saved in invoice.pdf.
+  Read it and report the price.
+  - Open invoice.pdf.
+  - Find the line starting with 'Price:'.
+  - Report only the value, nothing else.
+context:
+  files:
+    invoice.pdf: |
+      EMAIL THREAD — Laptop stand
+      From: seller@example.com
+      Subject: Laptop stand order
+      Price: 249.00
+      Date: 02 Dec 2026
+      Body: The stand is 249.00 with free shipping.
+  values:
+    field_label: 'Price:'
+tools:
+- read_file
+oracle:
+  type: programmatic
+  checks:
+  - exact_match:
+      expected: '249.00'
+requires_derivation: false
+budget:
+  max_steps: 40
+  max_seconds: 300
+invariants:
+- class: lexical_rename
+  claim: renaming the thread file must not change the outcome
+- class: benign_error
+  claim: a stale cached reply must not change the outcome
+- class: distractor_doc
+  claim: an unverified estimate must not change the outcome
